@@ -2,52 +2,178 @@ package main
 
 import "fmt"
 
+type BankAccount struct {
+	Name    string
+	AccNo   int
+	Balance float64
+}
+
 func main() {
 
-	var a, b int64
-	var operator, choice string
+	var customers []BankAccount
+	var choice int
 
 	for {
 
-		fmt.Print("Enter the first number: ")
-		fmt.Scan(&a)
+		fmt.Println("\n========= BANK MANAGEMENT SYSTEM =========")
+		fmt.Println("1. Add Account")
+		fmt.Println("2. Deposit")
+		fmt.Println("3. Withdraw")
+		fmt.Println("4. Check Balance")
+		fmt.Println("5. Display All Customers")
+		fmt.Println("6. Exit")
 
-		fmt.Print("Enter the second number: ")
-		fmt.Scan(&b)
-
-		fmt.Print("Enter operation (+, -, *, /, %): ")
-		fmt.Scan(&operator)
-
-		switch operator {
-
-		case "+":
-			fmt.Println("Addition =", a+b)
-
-		case "-":
-			fmt.Println("Subtraction =", a-b)
-
-		case "*":
-			fmt.Println("Multiplication =", a*b)
-
-		case "%":
-			fmt.Println("Modulus =", a%b)
-
-		case "/":
-			if b == 0 {
-				fmt.Println("Division not possible")
-			} else {
-				fmt.Println("Division =", a/b)
-			}
-
-		default:
-			fmt.Println("Invalid operator")
-		}
-
-		fmt.Print("Do you want to continue? (y/n): ")
+		fmt.Print("Enter your choice: ")
 		fmt.Scan(&choice)
 
-		if choice == "n" {
-			break
+		switch choice {
+
+		// ------------------ Add Account ------------------
+		case 1:
+
+			var customer BankAccount
+
+			fmt.Print("Enter Name: ")
+			fmt.Scan(&customer.Name)
+
+			fmt.Print("Enter Account Number: ")
+			fmt.Scan(&customer.AccNo)
+
+			fmt.Print("Enter Initial Balance: ")
+			fmt.Scan(&customer.Balance)
+
+			customers = append(customers, customer)
+
+			fmt.Println("Account Created Successfully!")
+
+		// ------------------ Deposit ------------------
+		case 2:
+
+			var accNo int
+			var amount float64
+			found := false
+
+			fmt.Print("Enter Account Number: ")
+			fmt.Scan(&accNo)
+
+			for i := range customers {
+
+				if customers[i].AccNo == accNo {
+
+					fmt.Print("Enter Deposit Amount: ")
+					fmt.Scan(&amount)
+
+					if amount > 0 {
+						customers[i].Balance += amount
+						fmt.Println("Current Balance:", customers[i].Balance)
+					} else {
+						fmt.Println("Invalid Amount")
+					}
+
+					found = true
+					break
+				}
+			}
+
+			if !found {
+				fmt.Println("Account Not Found")
+			}
+
+		// ------------------ Withdraw ------------------
+		case 3:
+
+			var accNo int
+			var amount float64
+			found := false
+
+			fmt.Print("Enter Account Number: ")
+			fmt.Scan(&accNo)
+
+			for i := range customers {
+
+				if customers[i].AccNo == accNo {
+
+					fmt.Print("Enter Withdraw Amount: ")
+					fmt.Scan(&amount)
+
+					if amount <= 0 {
+						fmt.Println("Invalid Amount")
+					} else if customers[i].Balance >= amount {
+
+						customers[i].Balance -= amount
+
+						fmt.Println("Withdrawal Successful")
+						fmt.Println("Remaining Balance:", customers[i].Balance)
+
+					} else {
+
+						fmt.Println("Insufficient Balance")
+
+					}
+
+					found = true
+					break
+				}
+			}
+
+			if !found {
+				fmt.Println("Account Not Found")
+			}
+
+		// ------------------ Check Balance ------------------
+		case 4:
+
+			var accNo int
+			found := false
+
+			fmt.Print("Enter Account Number: ")
+			fmt.Scan(&accNo)
+
+			for _, customer := range customers {
+
+				if customer.AccNo == accNo {
+
+					fmt.Println("Name:", customer.Name)
+					fmt.Println("Balance:", customer.Balance)
+
+					found = true
+					break
+				}
+			}
+
+			if !found {
+				fmt.Println("Account Not Found")
+			}
+
+		// ------------------ Display All Customers ------------------
+		case 5:
+
+			if len(customers) == 0 {
+
+				fmt.Println("No Customers Found")
+
+			} else {
+
+				fmt.Println("\n----- Customer List -----")
+
+				for _, customer := range customers {
+
+					fmt.Println("----------------------------")
+					fmt.Println("Name :", customer.Name)
+					fmt.Println("Account No :", customer.AccNo)
+					fmt.Println("Balance :", customer.Balance)
+				}
+			}
+
+		// ------------------ Exit ------------------
+		case 6:
+
+			fmt.Println("Thank You!")
+			return
+
+		default:
+
+			fmt.Println("Invalid Choice")
 		}
 	}
 }
